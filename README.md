@@ -2,7 +2,7 @@
 
 [中文说明](./README.zh-CN.md)
 
-Codebase Knowledge Builder is a Codex skill for turning an arbitrary software project into structured, durable knowledge assets.
+Codebase Knowledge Builder is an AI Agent Skill for turning an arbitrary software project into structured, durable knowledge assets.
 
 It is not a one-off code summary. It is a standardized analysis pipeline that scans a repository, identifies its architecture and evidence, and materializes reusable Markdown documentation for architecture, backend APIs, database models, frontend pages, product flows, and optimization opportunities.
 
@@ -48,10 +48,10 @@ Depending on the repository shape, the skill can produce documentation such as:
 - Product observations and optimization opportunities.
 - Machine-readable repository and evidence indices.
 
-Typical output structure:
+Typical output structure in an Obsidian Vault:
 
 ```text
-docs/knowledge/
+<Obsidian Vault>/Code Knowledge/<project-name>/
   overview/
     repository-overview.md
     architecture.md
@@ -84,6 +84,8 @@ docs/knowledge/
 
 Frontend-only repositories do not need empty backend or database sections. Backend-only repositories do not need forced frontend sections. The structure adapts to the evidence found in the project.
 
+If you prefer keeping documentation inside the code repository, you can still use a relative path such as `docs/knowledge`.
+
 ## Supported Project Types
 
 The skill is designed for general codebases, not only one framework.
@@ -101,7 +103,9 @@ It is evidence-driven. When something cannot be confirmed from code, the documen
 
 ## Installation
 
-### Option 1: Install Manually
+This project follows a `SKILL.md`-based structure and can be used by agent runtimes that support custom skills, including Codex and Claude Code.
+
+### Codex
 
 Clone this repository into your Codex skills directory:
 
@@ -110,13 +114,45 @@ mkdir -p ~/.codex/skills
 git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
 ```
 
-If you cloned it somewhere else, copy the skill folder into:
+If you cloned it somewhere else, copy the project folder into:
 
 ```text
 ~/.codex/skills/codebase-knowledge-builder
 ```
 
-The skill directory should contain:
+### Claude Code
+
+Clone this repository into your Claude skills directory:
+
+```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
+```
+
+If you cloned it somewhere else, copy the project folder into:
+
+```text
+~/.claude/skills/codebase-knowledge-builder
+```
+
+In Claude Code, the skill can usually be invoked by its directory name or triggered naturally by asking the agent to analyze a codebase and generate knowledge-base documentation.
+
+### Other Agent Skill Runtimes
+
+For other AI agent runtimes, install or copy the folder wherever that runtime expects custom skills or workflow instructions. The portable parts are:
+
+```text
+SKILL.md
+config.json
+scripts/
+references/
+```
+
+The `agents/openai.yaml` file is OpenAI/Codex-specific metadata. Other runtimes can ignore it.
+
+### Required Folder Structure
+
+The installed skill directory should contain:
 
 ```text
 SKILL.md
@@ -126,9 +162,9 @@ scripts/
 references/
 ```
 
-### Option 2: Install From GitHub
+### Install From GitHub
 
-If your Codex environment supports installing skills from GitHub repositories, install this repository as a skill and make sure the installed folder is named:
+If your agent environment supports installing skills directly from GitHub repositories, install this repository as a skill and make sure the installed folder is named:
 
 ```text
 codebase-knowledge-builder
@@ -136,7 +172,7 @@ codebase-knowledge-builder
 
 ## First Use Configuration
 
-This skill includes a `config.json` file. On first use, the AI should ask two questions:
+This agent skill includes a `config.json` file. On first use, the AI should ask two questions:
 
 1. What language should the knowledge base use?
 2. Which directory should be used as the default knowledge-base output path?
@@ -151,11 +187,22 @@ The language is free-form. Users can enter any natural language, for example:
 - Deutsch
 - 한국어
 
-The output directory can be something like:
+If your knowledge base lives in Obsidian, the recommended value is an absolute path inside your Obsidian Vault, usually with one folder per analyzed project:
+
+```text
+/Users/you/Documents/Obsidian/Code Knowledge/<project-name>
+```
+
+If you want the generated docs to live inside the analyzed repository instead, use a relative path:
 
 ```text
 docs/knowledge
 ```
+
+Path behavior:
+
+- Absolute paths are used exactly as provided and are best for Obsidian Vaults or centralized knowledge bases.
+- Relative paths are resolved from the target repository root and are best when docs should be committed with the code.
 
 After the first configuration, the skill stores the defaults in `config.json` and reuses them unless the user explicitly overrides them in a later prompt.
 
@@ -163,17 +210,25 @@ For public repositories, keep `config.json` as a clean template unless you inten
 
 ## Usage
 
-In Codex, ask the agent to use this skill on a repository:
+Ask your AI agent to use this skill on a repository:
 
 ```text
 Use $codebase-knowledge-builder to analyze this repository and generate knowledge-base docs.
 ```
 
+For Claude Code, you can also try:
+
+```text
+/codebase-knowledge-builder
+```
+
+Then describe the repository analysis task you want to run.
+
 You can also specify language and output directory in the prompt:
 
 ```text
 Use $codebase-knowledge-builder to analyze this repository.
-Write the knowledge base in English and output it to docs/knowledge.
+Write the knowledge base in English and output it to /Users/you/Documents/Obsidian/Code Knowledge/my-project.
 ```
 
 Or:
@@ -192,15 +247,15 @@ Scan a repository:
 ```bash
 python3 scripts/scan_codebase.py \
   --repo /path/to/repo \
-  --out /path/to/repo/docs/knowledge/indices/repository-index.json
+  --out "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json"
 ```
 
 Materialize an initial documentation tree:
 
 ```bash
 python3 scripts/materialize_docs.py \
-  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
-  --docs-root /path/to/repo/docs/knowledge \
+  --index "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json" \
+  --docs-root "/Users/you/Documents/Obsidian/Code Knowledge/my-project" \
   --config /path/to/codebase-knowledge-builder/config.json
 ```
 
@@ -208,8 +263,8 @@ Override the configured language for one run:
 
 ```bash
 python3 scripts/materialize_docs.py \
-  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
-  --docs-root /path/to/repo/docs/knowledge \
+  --index "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json" \
+  --docs-root "/Users/you/Documents/Obsidian/Code Knowledge/my-project" \
   --config /path/to/codebase-knowledge-builder/config.json \
   --language "English"
 ```

@@ -35,5 +35,5 @@
       "frontend_api": ""
     }
   },
-  "notes": "On first use, ask for knowledge base language and default output directory, then update this file."
+  "notes": "On first use, ask for knowledge base language and default output directory. Prefer an absolute Obsidian Vault path when the user stores knowledge in Obsidian; relative paths are resolved from the target repository root."
 }

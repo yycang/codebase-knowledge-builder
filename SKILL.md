@@ -1,13 +1,13 @@
 ---
 name: codebase-knowledge-builder
-description: Decompose an existing repository into structured knowledge-base documentation for architecture, backend APIs, database schema, frontend pages, and product behavior. Use when Codex needs to analyze an unfamiliar codebase, turn code into reusable docs, build an internal engineering knowledge base, map endpoints to services/models, extract schema and migration insights, or create page-by-page frontend documentation for product optimization.
+description: Turn any codebase into a structured knowledge base for architecture, APIs, databases, frontend pages, onboarding, handover, and technical governance.
 ---
 
 # Codebase Knowledge Builder
 
 Build durable repository knowledge, not one-off summaries.
 
-Use this skill to turn any codebase into structured documentation that can be stored in a team knowledge base and updated over time. Treat the skill as a universal pipeline:
+Use this agent skill to turn any codebase into structured documentation that can be stored in a team knowledge base and updated over time. Treat the skill as a universal pipeline:
 
 1. detect project shape and evidence
 2. choose relevant adapter references
@@ -32,13 +32,13 @@ This skill includes `config.json` in the skill directory. Resolve configuration 
 If `config.json` is missing, `configured` is false, `knowledge_language` is empty, or `knowledge_output_dir` is empty, pause and ask the user exactly these two questions:
 
 1. 知识库希望使用什么语言？用户可以填写任意自然语言，例如：中文、English、日本語、Français、Español。
-2. 知识库默认输出到哪个目录？例如：docs/knowledge。
+2. 知识库默认输出到哪个目录？如果知识库放在 Obsidian，推荐填写 Vault 内的绝对路径，例如：`/Users/you/Documents/Obsidian/Code Knowledge/<project-name>`；如果想把文档保存在目标项目内，也可以填写相对路径，例如：`docs/knowledge`。
 
 After the user answers, update `config.json` with:
 
 - `configured: true`
 - `knowledge_language`: the user's preferred documentation language
-- `knowledge_output_dir`: the user's default knowledge-base output directory
+- `knowledge_output_dir`: the user's default knowledge-base output directory. Prefer an absolute Obsidian Vault path when the user uses Obsidian as the knowledge base.
 - `document_labels`: localized Markdown skeleton labels in the requested language
 
 If the user provides language or output directory in the current request, use those values for this run and update `config.json` unless the user says the value is temporary. Explicit prompt values always override `config.json`.
@@ -47,10 +47,17 @@ Do not restrict `knowledge_language` to a fixed enum. Treat it as free-form user
 
 ## Output Contract
 
-Prefer producing docs under the configured knowledge directory. If the user has not configured one yet, ask the two configuration questions above before continuing. A typical tree is:
+Prefer producing docs under the configured knowledge directory. If the user uses Obsidian, prefer an absolute path inside their Obsidian Vault, usually with one subdirectory per analyzed project. If the user wants repository-local docs, a relative path from the target repository root is also valid.
+
+Path resolution rule:
+
+- absolute `knowledge_output_dir`: use exactly as provided, suitable for Obsidian Vaults and centralized knowledge bases
+- relative `knowledge_output_dir`: resolve under the target repository root, suitable for docs committed with the code
+
+If the user has not configured an output directory yet, ask the two configuration questions above before continuing. A typical Obsidian-friendly tree is:
 
 ```text
-docs/knowledge/
+<Obsidian Vault>/Code Knowledge/<project-name>/
   overview/
     repository-overview.md
     architecture.md
@@ -78,7 +85,7 @@ docs/knowledge/
 For frontend-only or frontend-dominant repositories, do not force empty backend/database sections. Prefer this adapted tree:
 
 ```text
-docs/knowledge/
+<Obsidian Vault>/Code Knowledge/<project-name>/
   overview/
     repository-overview.md
     architecture.md
@@ -99,7 +106,7 @@ docs/knowledge/
     evidence-index.json
 ```
 
-If the user specifies an output directory, use it exactly. If they ask only for analysis and not file creation, still organize the findings as if these files would exist.
+If the user specifies an absolute output directory, use it exactly. If the user specifies a relative output directory, resolve it under the target repository root. If they ask only for analysis and not file creation, still organize the findings as if these files would exist.
 
 ## Workflow
 
@@ -107,21 +114,22 @@ If the user specifies an output directory, use it exactly. If they ask only for 
 
 Run the scanner script before writing docs. Always resolve the output directory first:
 
-- if the user provided one, use that exact path
-- otherwise use `knowledge_output_dir` from `config.json`
+- if the user provided an absolute path, use it exactly
+- if the user provided a relative path, resolve it under the target repository root
+- otherwise use `knowledge_output_dir` from `config.json` with the same absolute/relative rule
 
 Then write the repository index into `<output-dir>/indices/repository-index.json`
 
 Run:
 
 ```bash
-python3 scripts/scan_codebase.py --repo /path/to/repo --out /path/to/repo/<output-dir>/indices/repository-index.json
+python3 scripts/scan_codebase.py --repo /path/to/repo --out <resolved-output-dir>/indices/repository-index.json
 ```
 
 After scanning, materialize the initial documentation tree with the configured language:
 
 ```bash
-python3 scripts/materialize_docs.py --index /path/to/repo/<output-dir>/indices/repository-index.json --docs-root /path/to/repo/<output-dir> --config /path/to/skill/config.json
+python3 scripts/materialize_docs.py --index <resolved-output-dir>/indices/repository-index.json --docs-root <resolved-output-dir> --config /path/to/skill/config.json
 ```
 
 Use `--language` only when the user overrides the configured language for the current run.
@@ -339,10 +347,8 @@ Use frontend mode. Treat `pages.json` as the primary route registry, but verify 
 
 Write docs for future teammates, PMs, and your own knowledge base.
 
-- Default to Chinese prose.
+- Write in the configured knowledge-base language.
 - Keep code identifiers, paths, routes, SQL names, and field names in their original language.
-- If the user wants bilingual output, keep headings and explanation bilingual but avoid duplicating every sentence unless asked.
-
 - Use plain product language first, code language second.
 - Lead each file with a 2-5 sentence summary.
 - Prefer bullet lists and short sections.
@@ -361,9 +367,9 @@ Write docs for future teammates, PMs, and your own knowledge base.
 
 Use prompts like:
 
-- `用 $codebase-knowledge-builder 分析这个仓库，并把中文知识库文档输出到 docs/knowledge`
-- `用 $codebase-knowledge-builder 拆解 app/sandplay，并把文档输出到 docs/knowledge/sandplay`
-- `用 $codebase-knowledge-builder 分析这个后端项目，只输出接口文档和数据库文档，目录放到 knowledge/backend-audit`
+- `用 $codebase-knowledge-builder 分析这个仓库，并把中文知识库文档输出到 /Users/you/Documents/Obsidian/Code Knowledge/my-project`
+- `用 $codebase-knowledge-builder 拆解 app/sandplay，并把文档输出到 /Users/you/Documents/Obsidian/Code Knowledge/sandplay`
+- `用 $codebase-knowledge-builder 分析这个后端项目，只输出接口文档和数据库文档，目录放到 /Users/you/Documents/Obsidian/Code Knowledge/backend-audit`
 
 ### references/
 

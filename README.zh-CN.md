@@ -2,7 +2,7 @@
 
 [English README](./README.md)
 
-Codebase Knowledge Builder 是一个 Codex skill，用来把任意软件项目转成结构化、可沉淀、可复用的知识资产。
+Codebase Knowledge Builder 是一个 AI Agent Skill，用来把任意软件项目转成结构化、可沉淀、可复用的知识资产。
 
 它不是一次性的“代码总结”。它是一套标准化分析流水线：先扫描项目，识别架构和证据，再把后端接口、数据库结构、前端页面、产品流程、优化机会等内容沉淀成稳定的 Markdown 知识库。
 
@@ -50,10 +50,10 @@ Codebase Knowledge Builder 把代码文档化看成一条可重复执行的流�
 - 产品观察和优化机会。
 - 机器可读的仓库索引和证据索引。
 
-典型输出结构：
+Obsidian Vault 中的典型输出结构：
 
 ```text
-docs/knowledge/
+<Obsidian Vault>/Code Knowledge/<project-name>/
   overview/
     repository-overview.md
     architecture.md
@@ -86,6 +86,8 @@ docs/knowledge/
 
 如果是纯前端项目，不会强行生成空的后端和数据库目录。如果是纯后端项目，也不会强行生成前端目录。最终结构会根据项目里的真实证据自适应。
 
+如果你希望文档保存在代码仓库内部，也仍然可以使用 `docs/knowledge` 这样的相对路径。
+
 ## 支持的项目类型
 
 这个 skill 的目标是做通用代码库分析，而不是只适配某一个框架。
@@ -103,7 +105,9 @@ docs/knowledge/
 
 ## 安装方式
 
-### 方式一：手动安装
+这个项目采用基于 `SKILL.md` 的结构，可以被支持自定义 skill 的 Agent Runtime 使用，包括 Codex 和 Claude Code。
+
+### Codex
 
 把这个仓库克隆到 Codex skills 目录：
 
@@ -118,7 +122,39 @@ git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.cod
 ~/.codex/skills/codebase-knowledge-builder
 ```
 
-安装后的目录应该包含：
+### Claude Code
+
+把这个仓库克隆到 Claude skills 目录：
+
+```bash
+mkdir -p ~/.claude/skills
+git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
+```
+
+如果你先克隆到了别的地方，也可以把项目文件夹复制到：
+
+```text
+~/.claude/skills/codebase-knowledge-builder
+```
+
+在 Claude Code 里，通常可以通过目录名调用这个 skill，也可以通过自然语言描述“分析代码库并生成知识库文档”来触发。
+
+### 其他 Agent Skill Runtime
+
+如果是其他 AI Agent 工具，把这个目录安装或复制到该工具要求的自定义 skill / workflow instructions 目录即可。真正可跨工具复用的是：
+
+```text
+SKILL.md
+config.json
+scripts/
+references/
+```
+
+其中 `agents/openai.yaml` 是 OpenAI/Codex 相关的展示元数据，其他工具可以忽略。
+
+### 必要目录结构
+
+安装后的 skill 目录应该包含：
 
 ```text
 SKILL.md
@@ -128,9 +164,9 @@ scripts/
 references/
 ```
 
-### 方式二：从 GitHub 安装
+### 从 GitHub 安装
 
-如果你的 Codex 环境支持从 GitHub 仓库安装 skill，可以直接安装这个仓库，并确保安装后的目录名是：
+如果你的 Agent 环境支持从 GitHub 仓库直接安装 skill，可以直接安装这个仓库，并确保安装后的目录名是：
 
 ```text
 codebase-knowledge-builder
@@ -138,7 +174,7 @@ codebase-knowledge-builder
 
 ## 首次使用配置
 
-这个 skill 内置了 `config.json`。第一次使用时，AI 应该先问两个问题：
+这个 agent skill 内置了 `config.json`。第一次使用时，AI 应该先问两个问题：
 
 1. 知识库希望使用什么语言？
 2. 知识库默认输出到哪个目录？
@@ -153,11 +189,22 @@ codebase-knowledge-builder
 - Deutsch
 - 한국어
 
-默认输出目录可以填写：
+如果你的知识库放在 Obsidian，推荐填写 Obsidian Vault 内的绝对路径，并且通常按项目名分目录：
+
+```text
+/Users/you/Documents/Obsidian/Code Knowledge/<project-name>
+```
+
+如果你希望文档保存在被分析项目内部，可以填写相对路径：
 
 ```text
 docs/knowledge
 ```
+
+路径规则：
+
+- 绝对路径会原样使用，适合 Obsidian Vault 或集中式知识库。
+- 相对路径会基于目标项目根目录解析，适合希望把文档跟代码一起提交的场景。
 
 首次配置完成后，skill 会把默认语言、默认输出目录和该语言下的文档骨架标签写入 `config.json`。之后再次使用，如果用户没有临时指定语言或目录，就会自动复用配置。
 
@@ -165,17 +212,25 @@ docs/knowledge
 
 ## 使用方式
 
-在 Codex 中，可以这样请求：
+可以这样请求 AI Agent 使用这个 skill：
 
 ```text
 Use $codebase-knowledge-builder to analyze this repository and generate knowledge-base docs.
 ```
 
+如果是在 Claude Code 中，也可以尝试：
+
+```text
+/codebase-knowledge-builder
+```
+
+然后继续描述你希望它执行的代码库分析任务。
+
 也可以在提示词里指定语言和输出目录：
 
 ```text
 Use $codebase-knowledge-builder to analyze this repository.
-Write the knowledge base in Chinese and output it to docs/knowledge.
+Write the knowledge base in Chinese and output it to /Users/you/Documents/Obsidian/Code Knowledge/my-project.
 ```
 
 或者：
@@ -194,15 +249,15 @@ skill 内置了两个脚本，AI 在执行流程时可以调用它们。
 ```bash
 python3 scripts/scan_codebase.py \
   --repo /path/to/repo \
-  --out /path/to/repo/docs/knowledge/indices/repository-index.json
+  --out "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json"
 ```
 
 根据扫描索引生成初始文档树：
 
 ```bash
 python3 scripts/materialize_docs.py \
-  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
-  --docs-root /path/to/repo/docs/knowledge \
+  --index "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json" \
+  --docs-root "/Users/you/Documents/Obsidian/Code Knowledge/my-project" \
   --config /path/to/codebase-knowledge-builder/config.json
 ```
 
@@ -210,8 +265,8 @@ python3 scripts/materialize_docs.py \
 
 ```bash
 python3 scripts/materialize_docs.py \
-  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
-  --docs-root /path/to/repo/docs/knowledge \
+  --index "/Users/you/Documents/Obsidian/Code Knowledge/my-project/indices/repository-index.json" \
+  --docs-root "/Users/you/Documents/Obsidian/Code Knowledge/my-project" \
   --config /path/to/codebase-knowledge-builder/config.json \
   --language "English"
 ```
