@@ -1,0 +1,39 @@
+{
+  "configured": false,
+  "knowledge_language": "",
+  "knowledge_output_dir": "",
+  "document_labels": {
+    "generated": "",
+    "frontend_api_note": "",
+    "source_file": "",
+    "framework": "",
+    "purpose": "",
+    "evidence_level": "",
+    "route_confirmed": "",
+    "business_meaning": "",
+    "migration_changes": "",
+    "page_goal": "",
+    "state_responsibility": "",
+    "api_dependency": "",
+    "responsibility": "",
+    "todo": "",
+    "file_count": "",
+    "titles": {
+      "repository_overview": "",
+      "architecture": "",
+      "business_domains": "",
+      "entrypoints": "",
+      "modules": "",
+      "user_flows": "",
+      "optimization": "",
+      "backend": "",
+      "schema": "",
+      "frontend_entrypoints": "",
+      "frontend_routes": "",
+      "components": "",
+      "state_management": "",
+      "frontend_api": ""
+    }
+  },
+  "notes": "On first use, ask for knowledge base language and default output directory, then update this file."
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Codebase Knowledge Builder"
+  short_description: "Generate structured repository knowledge docs."
+  default_prompt: "Use $codebase-knowledge-builder to analyze this repository and produce knowledge-base docs for architecture, APIs, schemas, and pages."

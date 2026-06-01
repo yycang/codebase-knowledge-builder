@@ -1,0 +1,263 @@
+# Codebase Knowledge Builder
+
+[English README](./README.md)
+
+Codebase Knowledge Builder 是一个 Codex skill，用来把任意软件项目转成结构化、可沉淀、可复用的知识资产。
+
+它不是一次性的“代码总结”。它是一套标准化分析流水线：先扫描项目，识别架构和证据，再把后端接口、数据库结构、前端页面、产品流程、优化机会等内容沉淀成稳定的 Markdown 知识库。
+
+## 项目价值
+
+很多团队最宝贵的知识其实都藏在代码里：路由、服务、模型、迁移脚本、前端页面、测试、历史业务逻辑、各种边界条件。但这些知识往往分散、隐性、难交接，也很难被产品、测试、新人或后续维护者快速理解。
+
+这个 skill 的核心价值，就是把代码里的隐性知识转成显性的知识资产。
+
+它可以同时服务这些场景：
+
+- 建设团队或个人知识库。
+- 快速接手陌生项目。
+- 新人 onboarding。
+- 产品功能梳理。
+- 技术债盘点。
+- 接口治理。
+- 数据库治理。
+- 页面、用户流程和产品体验优化。
+
+一句话概括：让每一个代码项目，都能变成可理解、可治理、可复用、可持续更新的知识资产。
+
+## 核心理念
+
+Codebase Knowledge Builder 把代码文档化看成一条可重复执行的流水线：
+
+1. 识别项目形态和证据来源。
+2. 选择相关语言和框架适配器。
+3. 把扫描结果归一化成通用知识对象。
+4. 生成稳定的 Markdown 文档树。
+5. 明确区分已确认事实、合理推断和待确认问题。
+
+这样做可以避免泛泛而谈的 AI 总结。生成的知识库应该尽量建立在真实源码证据上，比如路由、模型、迁移、页面、API 客户端、测试和配置文件。
+
+## 可以产出什么
+
+根据项目类型不同，这个 skill 可以生成：
+
+- 仓库总览和架构说明。
+- 后端模块和业务域地图。
+- API 接口文档。
+- 数据库实体、表结构和迁移文档。
+- 前端路由和页面文档。
+- 前端状态管理、API 客户端、组件体系和用户流程文档。
+- 产品观察和优化机会。
+- 机器可读的仓库索引和证据索引。
+
+典型输出结构：
+
+```text
+docs/knowledge/
+  overview/
+    repository-overview.md
+    architecture.md
+    business-domains.md
+    entrypoints.md
+  backend/
+    README.md
+    routes/
+  database/
+    schema-overview.md
+    entities/
+    migrations/
+  frontend/
+    routes.md
+    entrypoints.md
+    pages/
+    stores/
+    components.md
+    state-management.md
+  api-dependencies/
+    frontend-api-map.md
+    clients/
+  product/
+    user-flows.md
+    optimization-opportunities.md
+  indices/
+    repository-index.json
+    evidence-index.json
+```
+
+如果是纯前端项目，不会强行生成空的后端和数据库目录。如果是纯后端项目，也不会强行生成前端目录。最终结构会根据项目里的真实证据自适应。
+
+## 支持的项目类型
+
+这个 skill 的目标是做通用代码库分析，而不是只适配某一个框架。
+
+目前包含这些方向的适配规则和启发式分析：
+
+- Python 项目，比如 Flask、FastAPI、Django、SQLAlchemy、Alembic。
+- Node.js、TypeScript、Express、NestJS、Next.js、Nuxt、Vue、React 和前端 SPA 项目。
+- Java 和 Kotlin 项目，比如 Spring、JPA、MyBatis。
+- Go 项目，比如 Gin、Echo、Fiber、Chi、Gorm。
+- PHP、Ruby、.NET、Rust 项目的通用分析适配。
+- 通用库、CLI 工具、worker、定时任务、monorepo、共享包等项目。
+
+它遵循证据优先原则。代码里无法确认的内容，文档里应该明确标成“推断”或“待确认”，而不是假装知道。
+
+## 安装方式
+
+### 方式一：手动安装
+
+把这个仓库克隆到 Codex skills 目录：
+
+```bash
+mkdir -p ~/.codex/skills
+git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
+```
+
+如果你先克隆到了别的地方，也可以把 skill 文件夹复制到：
+
+```text
+~/.codex/skills/codebase-knowledge-builder
+```
+
+安装后的目录应该包含：
+
+```text
+SKILL.md
+config.json
+agents/
+scripts/
+references/
+```
+
+### 方式二：从 GitHub 安装
+
+如果你的 Codex 环境支持从 GitHub 仓库安装 skill，可以直接安装这个仓库，并确保安装后的目录名是：
+
+```text
+codebase-knowledge-builder
+```
+
+## 首次使用配置
+
+这个 skill 内置了 `config.json`。第一次使用时，AI 应该先问两个问题：
+
+1. 知识库希望使用什么语言？
+2. 知识库默认输出到哪个目录？
+
+语言是自由输入，不做枚举限制。用户可以填写任意自然语言，例如：
+
+- 中文
+- English
+- 日本語
+- Français
+- Español
+- Deutsch
+- 한국어
+
+默认输出目录可以填写：
+
+```text
+docs/knowledge
+```
+
+首次配置完成后，skill 会把默认语言、默认输出目录和该语言下的文档骨架标签写入 `config.json`。之后再次使用，如果用户没有临时指定语言或目录，就会自动复用配置。
+
+如果你要把这个项目公开上传 GitHub，建议保持 `config.json` 为干净模板，除非你明确想公开自己的默认配置。
+
+## 使用方式
+
+在 Codex 中，可以这样请求：
+
+```text
+Use $codebase-knowledge-builder to analyze this repository and generate knowledge-base docs.
+```
+
+也可以在提示词里指定语言和输出目录：
+
+```text
+Use $codebase-knowledge-builder to analyze this repository.
+Write the knowledge base in Chinese and output it to docs/knowledge.
+```
+
+或者：
+
+```text
+Use $codebase-knowledge-builder to analyze this frontend project.
+Create page-level documentation and product-flow notes under docs/product-knowledge.
+```
+
+## 脚本使用方式
+
+skill 内置了两个脚本，AI 在执行流程时可以调用它们。
+
+扫描一个仓库：
+
+```bash
+python3 scripts/scan_codebase.py \
+  --repo /path/to/repo \
+  --out /path/to/repo/docs/knowledge/indices/repository-index.json
+```
+
+根据扫描索引生成初始文档树：
+
+```bash
+python3 scripts/materialize_docs.py \
+  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
+  --docs-root /path/to/repo/docs/knowledge \
+  --config /path/to/codebase-knowledge-builder/config.json
+```
+
+如果某次运行想临时覆盖配置里的语言：
+
+```bash
+python3 scripts/materialize_docs.py \
+  --index /path/to/repo/docs/knowledge/indices/repository-index.json \
+  --docs-root /path/to/repo/docs/knowledge \
+  --config /path/to/codebase-knowledge-builder/config.json \
+  --language "English"
+```
+
+## 推荐工作流
+
+1. 先运行扫描脚本，生成 `repository-index.json`。
+2. 阅读项目里的高信号文件，比如依赖清单、启动入口、路由注册、模型定义、迁移脚本和前端路由。
+3. 根据技术栈选择 `references/adapters/` 下的适配参考。
+4. 生成初始文档树。
+5. 继续阅读真实源码证据，扩展每一份文档。
+6. 明确区分已确认事实、合理推断和待确认问题。
+7. 把产出的文档保存在项目仓库里，或者同步到团队知识库。
+
+## 设计原则
+
+- 证据优先：文档必须尽量基于文件、路由、模型、迁移、测试等真实证据。
+- 结构稳定：生成的文档应该能长期维护和持续更新。
+- 通用抽象：不同语言、不同框架，最终都映射到统一的知识对象。
+- 产品视角：代码文档不只服务研发，也要帮助理解产品行为、用户流程和优化机会。
+- 可配置：知识库语言和输出目录由用户决定。
+
+## 项目结构
+
+```text
+codebase-knowledge-builder/
+  SKILL.md
+  config.json
+  agents/
+    openai.yaml
+  scripts/
+    scan_codebase.py
+    materialize_docs.py
+  references/
+    object-model.md
+    evidence-model.md
+    frontend_playbook.md
+    adapters/
+      python.md
+      java.md
+      go.md
+      node.md
+      rust.md
+      php-ruby-dotnet.md
+```
+
+## License
+
+公开发布前，建议补充你希望采用的开源协议。
