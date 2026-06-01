@@ -105,13 +105,19 @@ It is evidence-driven. When something cannot be confirmed from code, the documen
 
 This project follows a `SKILL.md`-based structure and can be used by agent runtimes that support custom skills, including Codex and Claude Code.
 
+Repository URL:
+
+```text
+https://github.com/yycang/codebase-knowledge-builder
+```
+
 ### Codex
 
 Clone this repository into your Codex skills directory:
 
 ```bash
 mkdir -p ~/.codex/skills
-git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
+git clone https://github.com/yycang/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
 ```
 
 If you cloned it somewhere else, copy the project folder into:
@@ -126,7 +132,7 @@ Clone this repository into your Claude skills directory:
 
 ```bash
 mkdir -p ~/.claude/skills
-git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
+git clone https://github.com/yycang/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
 ```
 
 If you cloned it somewhere else, copy the project folder into:
@@ -164,10 +170,32 @@ references/
 
 ### Install From GitHub
 
-If your agent environment supports installing skills directly from GitHub repositories, install this repository as a skill and make sure the installed folder is named:
+If your agent environment supports installing skills directly from GitHub repositories, install:
+
+```text
+https://github.com/yycang/codebase-knowledge-builder
+```
+
+Make sure the installed folder is named:
 
 ```text
 codebase-knowledge-builder
+```
+
+### Updating an Existing Installation
+
+If the skill was installed with `git clone`, update it from the installed directory:
+
+```bash
+cd ~/.codex/skills/codebase-knowledge-builder
+git pull
+```
+
+For Claude Code installations, use the Claude skills directory instead:
+
+```bash
+cd ~/.claude/skills/codebase-knowledge-builder
+git pull
 ```
 
 ## First Use Configuration

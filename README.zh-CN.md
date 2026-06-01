@@ -107,13 +107,19 @@ Obsidian Vault 中的典型输出结构：
 
 这个项目采用基于 `SKILL.md` 的结构，可以被支持自定义 skill 的 Agent Runtime 使用，包括 Codex 和 Claude Code。
 
+仓库地址：
+
+```text
+https://github.com/yycang/codebase-knowledge-builder
+```
+
 ### Codex
 
 把这个仓库克隆到 Codex skills 目录：
 
 ```bash
 mkdir -p ~/.codex/skills
-git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
+git clone https://github.com/yycang/codebase-knowledge-builder.git ~/.codex/skills/codebase-knowledge-builder
 ```
 
 如果你先克隆到了别的地方，也可以把 skill 文件夹复制到：
@@ -128,7 +134,7 @@ git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.cod
 
 ```bash
 mkdir -p ~/.claude/skills
-git clone https://github.com/YOUR_USERNAME/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
+git clone https://github.com/yycang/codebase-knowledge-builder.git ~/.claude/skills/codebase-knowledge-builder
 ```
 
 如果你先克隆到了别的地方，也可以把项目文件夹复制到：
@@ -166,10 +172,32 @@ references/
 
 ### 从 GitHub 安装
 
-如果你的 Agent 环境支持从 GitHub 仓库直接安装 skill，可以直接安装这个仓库，并确保安装后的目录名是：
+如果你的 Agent 环境支持从 GitHub 仓库直接安装 skill，可以安装：
+
+```text
+https://github.com/yycang/codebase-knowledge-builder
+```
+
+并确保安装后的目录名是：
 
 ```text
 codebase-knowledge-builder
+```
+
+### 更新已有安装
+
+如果 skill 是通过 `git clone` 安装的，可以进入安装目录后拉取更新：
+
+```bash
+cd ~/.codex/skills/codebase-knowledge-builder
+git pull
+```
+
+如果安装在 Claude Code 的 skills 目录，则使用：
+
+```bash
+cd ~/.claude/skills/codebase-knowledge-builder
+git pull
 ```
 
 ## 首次使用配置
