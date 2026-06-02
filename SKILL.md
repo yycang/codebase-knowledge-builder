@@ -134,6 +134,14 @@ python3 scripts/materialize_docs.py --index <resolved-output-dir>/indices/reposi
 
 Use `--language` only when the user overrides the configured language for the current run.
 
+**MANDATORY after materializing:** Run `fill_docs.py` to see every skeleton file that still needs real content:
+
+```bash
+python3 scripts/fill_docs.py --docs-root <resolved-output-dir>
+```
+
+This prints every `.md` file that still contains a placeholder (`待补充。` / `To be completed.`). **You must fill every item in this list** by reading the referenced source file and writing actual analysis. Do not report the task as complete until `fill_docs.py` shows zero skeleton files remaining, or the user explicitly asks you to stop early.
+
 The scanner creates lightweight machine-readable indices of:
 
 - top-level modules and domains
@@ -278,6 +286,47 @@ Keep these grounded in code evidence. Distinguish:
 - inferred behavior
 - open questions
 
+## Update Mode: Syncing Docs After Code Changes
+
+When the user asks to update or re-sync existing docs (e.g., "接口改了，帮我更新文档"), run the diff workflow instead of the full build:
+
+### Step 1 — Diff the codebase against the existing index
+
+```bash
+python3 scripts/diff_codebase.py \
+  --repo /path/to/repo \
+  --baseline <docs-root>/indices/repository-index.json \
+  --out <docs-root>/indices/repository-index.json \
+  --docs-root <docs-root> \
+  --report <docs-root>/indices/update-report.md
+```
+
+This command:
+- Runs a fresh scan of the repository
+- Compares it against the saved `repository-index.json`
+- Writes a new `repository-index.json` (replacing the old one)
+- Writes `index-diff.json` with the structured change list
+- Writes (or prints) a Markdown checklist report
+
+### Step 2 — Process the change report
+
+Read `update-report.md` (or the diff printed to stdout). It lists:
+
+- **新增** items: routes/models/pages/stores that appear in the code but have no doc yet. For each, create the doc file and fill it with real analysis.
+- **移除** items: items that no longer exist in code. Review the corresponding doc file — either delete it or mark it as deprecated/historical.
+
+For added items, use the same per-category analysis from the main workflow (steps 3–6) but scoped to only the changed items. Do not re-generate already-complete docs.
+
+### Step 3 — Verify no new skeletons remain
+
+After handling all diff items, run:
+
+```bash
+python3 scripts/fill_docs.py --docs-root <docs-root>
+```
+
+If any new skeleton files were created and not yet filled, process them now.
+
 ## Heuristics By Stack
 
 ### Flask / SQLAlchemy / Alembic
@@ -362,6 +411,8 @@ Write docs for future teammates, PMs, and your own knowledge base.
 
 - `scan_codebase.py`: build a repository index for routes, models, pages, migrations, and likely domains
 - `materialize_docs.py`: create a documentation skeleton from the repository index
+- `fill_docs.py`: list all skeleton doc files that still need LLM content (run after materializing to get the fill queue)
+- `diff_codebase.py`: diff a fresh scan against a saved index to produce an update report for changed/added/removed items
 
 ## Suggested Invocation Patterns
 
